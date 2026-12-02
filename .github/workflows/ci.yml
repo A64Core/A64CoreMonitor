@@ -44,4 +44,4 @@ jobs:
       - name: Check C/H code formatting
         run: |
           clang-format --version
-          make LLVM_BIN="$HOME/.local/bin" fmt-check
+          make LLVM_BIN="$(dirname "$(command -v clang-format)")" fmt-check
