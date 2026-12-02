@@ -11,30 +11,47 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Install build dependencies
+      - name: Install LLVM 23
         run: |
+          wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key | sudo tee /etc/apt/trusted.gpg.d/apt.llvm.org.asc >/dev/null
+          echo "deb http://apt.llvm.org/noble/ llvm-toolchain-noble-23 main" | sudo tee /etc/apt/sources.list.d/llvm-23.list >/dev/null
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             make \
-            clang \
-            lld \
-            llvm
+            clang-23 \
+            lld-23 \
+            llvm-23
 
       - name: Build A64CoreMonitor
-        run: make all
+        run: |
+          /usr/lib/llvm-23/bin/clang --version
+          make LLVM_BIN=/usr/lib/llvm-23/bin all
+
+      - name: Stage monitor artifacts
+        run: |
+          mkdir -p dist
+          cp build/A64CoreMonitor.bin build/A64CoreMonitor.elf build/A64CoreMonitor.map dist/
+          (cd dist && sha256sum A64CoreMonitor.bin A64CoreMonitor.elf A64CoreMonitor.map > SHA256SUMS)
+
+      - name: Upload monitor artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: A64CoreMonitor
+          path: dist
+          retention-days: 30
 
   format:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install clang-format 23
         run: |
