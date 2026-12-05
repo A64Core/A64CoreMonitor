@@ -489,7 +489,7 @@ clean_inv_dcache_line_pa (uint64_t pa)
 static void
 invalidate_icache_all (void)
 {
-  __asm__ volatile ("ic iallu\n\tdsb ish\n\tisb" : : : "memory");
+  __asm__ volatile ("ic ialluis\n\tdsb ish\n\tisb" : : : "memory");
 }
 
 static int
